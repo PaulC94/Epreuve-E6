@@ -3,7 +3,6 @@ require_once 'config.php';
 
 $erreur = '';
 
-// Si deja connecte, rediriger
 if (isset($_SESSION['id_utilisateur'])) {
     header('Location: index.php');
     exit;
@@ -11,7 +10,6 @@ if (isset($_SESSION['id_utilisateur'])) {
 
 $pdo = getConnexion();
 
-// Charger la liste des utilisateurs de saisie
 $utilisateurs = $pdo->query("SELECT id_utilisateur, login, nom, prenom FROM utilisateurs WHERE role = 'saisie' AND actif = 1 ORDER BY login")->fetchAll();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -23,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($nom_complet === '') {
         $erreur = "Veuillez saisir votre nom complet pour la tracabilite.";
     } else {
-        // Verifier que le poste existe
+        
         $stmt = $pdo->prepare("SELECT * FROM utilisateurs WHERE id_utilisateur = :id AND role = 'saisie' AND actif = 1");
         $stmt->execute([':id' => $id_choisi]);
         $user = $stmt->fetch();

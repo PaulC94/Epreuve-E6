@@ -5,7 +5,6 @@ exigerConnexion();
 $pdo = getConnexion();
 libererVerrousExpires($pdo);
 
-// Recuperer les departements assignes a l'utilisateur connecte
 $stmtUser = $pdo->prepare("SELECT departements_assignes FROM utilisateurs WHERE id_utilisateur = :id");
 $stmtUser->execute([':id' => $_SESSION['id_utilisateur']]);
 $deptsRaw = $stmtUser->fetchColumn();
@@ -17,7 +16,6 @@ $filtre_pop = $_GET['pop'] ?? '';
 $page = max(1, intval($_GET['page'] ?? 1));
 $par_page = 50;
 
-// Tranches de population
 $tranches_pop = [
     '200000+'   => ['min' => 200000, 'max' => null,   'label' => '+ de 200 000 hab.'],
     '100k-200k' => ['min' => 100000, 'max' => 200000, 'label' => '100 000 a 200 000 hab.'],
@@ -28,11 +26,9 @@ $tranches_pop = [
     '0-5k'      => ['min' => null,   'max' => 5000,   'label' => '- de 5 000 hab.'],
 ];
 
-// Construction des filtres
 $where = " WHERE 1=1";
 $params = [];
 
-// REGLE 1 : Filtrer par departements assignes
 if (!empty($depts_assignes)) {
     $placeholders = [];
     foreach ($depts_assignes as $i => $d) {
@@ -54,7 +50,6 @@ if ($filtre_statut !== '') {
     $params[':statut'] = $filtre_statut;
 }
 
-// REGLE 2 : Filtre tranche de population
 if ($filtre_pop !== '' && isset($tranches_pop[$filtre_pop])) {
     $tr = $tranches_pop[$filtre_pop];
     if ($tr['min'] !== null) {
@@ -67,7 +62,6 @@ if ($filtre_pop !== '' && isset($tranches_pop[$filtre_pop])) {
     }
 }
 
-// Compter le total filtre
 $stmtCount = $pdo->prepare("SELECT COUNT(*) FROM communes c" . $where);
 $stmtCount->execute($params);
 $total_resultats = (int) $stmtCount->fetchColumn();
@@ -75,7 +69,6 @@ $total_pages = max(1, ceil($total_resultats / $par_page));
 $page = min($page, $total_pages);
 $offset = ($page - 1) * $par_page;
 
-// Requete paginee - REGLE 2 : tri par population DESC
 $sql = "SELECT c.*, u.login AS verrouille_par
         FROM communes c
         LEFT JOIN utilisateurs u ON c.id_utilisateur_lock = u.id_utilisateur"
@@ -87,7 +80,6 @@ $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $communes = $stmt->fetchAll();
 
-// Statistiques (limitees aux departements assignes)
 if (!empty($depts_assignes)) {
     $phStats = [];
     $prStats = [];
@@ -105,7 +97,6 @@ if (!empty($depts_assignes)) {
 }
 $total_communes = array_sum($stats);
 
-// URL pagination
 function urlPage(int $p): string {
     $params = $_GET;
     $params['page'] = $p;
@@ -415,9 +406,9 @@ function urlPage(int $p): string {
                 <?php endif; ?>
             </div>
 
-        <?php endif; // fin check depts_assignes ?>
+        <?php endif; ?>
 
-    </div><!-- /container -->
+    </div>
 
     <footer class="text-center text-muted small py-3">
         Mutuelle LAcarel &mdash; Campagne Prospection Elections Municipales 2026

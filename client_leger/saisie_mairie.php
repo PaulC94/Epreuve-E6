@@ -12,9 +12,6 @@ if ($id_commune === 0) {
     exit;
 }
 
-// ---------------------------------------------------------------
-// VERROU ANTI-CONCURRENCE
-// ---------------------------------------------------------------
 $pdo->beginTransaction();
 try {
     $stmt = $pdo->prepare("SELECT * FROM communes WHERE id_commune = :id FOR UPDATE");
@@ -49,9 +46,6 @@ try {
     $erreur = "Erreur technique : " . $e->getMessage();
 }
 
-// ---------------------------------------------------------------
-// TRAITEMENT DU FORMULAIRE
-// ---------------------------------------------------------------
 $succes = false;
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $erreur === '') {
     $mandat_annee = intval($_POST['mandat_annee'] ?? 0);
@@ -59,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $erreur === '') {
     if ($mandat_annee < 2026) {
         $erreur = "L'annee du mandat doit etre 2026 ou ulterieure. Vous ne pouvez pas saisir des elus d'un ancien mandat.";
     } else {
-        // Collecter les elus
+        
         $elus = [];
         $i = 0;
         while (isset($_POST["nom_$i"])) {

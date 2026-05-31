@@ -21,10 +21,6 @@ except ImportError:
     print("Erreur : pip install mysql-connector-python")
     sys.exit(1)
 
-
-# =============================================================
-# CONFIGURATION
-# =============================================================
 DB_CONFIG = {
     'host': '127.0.0.1',
     'port': 3307,
@@ -49,10 +45,6 @@ COULEURS = {
     'info':         '#1565c0',
 }
 
-
-# =============================================================
-# MODELE (Acces aux donnees)
-# =============================================================
 class Modele:
     """Couche d'acces a la base de donnees MySQL."""
 
@@ -71,7 +63,6 @@ class Modele:
             self.connecter()
         return self.conn.cursor(dictionary=True)
 
-    # --- KPI ---
     def get_kpi(self):
         cur = self.get_cursor()
         cur.execute("SELECT statut_traitement, COUNT(*) as nb FROM communes GROUP BY statut_traitement")
@@ -79,7 +70,6 @@ class Modele:
         cur.close()
         return stats
 
-    # --- Classement equipe ---
     def get_classement(self):
         cur = self.get_cursor()
         cur.execute("""
@@ -102,7 +92,6 @@ class Modele:
         cur.close()
         return rows
 
-    # --- Communes a valider ---
     def get_communes_a_valider(self):
         cur = self.get_cursor()
         cur.execute("""
@@ -123,7 +112,6 @@ class Modele:
         cur.close()
         return rows
 
-    # --- Elus d'une commune ---
     def get_elus(self, id_commune):
         cur = self.get_cursor()
         cur.execute("""
@@ -135,7 +123,6 @@ class Modele:
         cur.close()
         return rows
 
-    # --- Valider ---
     def valider_communes(self, ids):
         cur = self.get_cursor()
         for id_c in ids:
@@ -145,7 +132,6 @@ class Modele:
         self.conn.commit()
         cur.close()
 
-    # --- Rejeter ---
     def rejeter_communes(self, ids, motif):
         cur = self.get_cursor()
         for id_c in ids:
@@ -155,7 +141,6 @@ class Modele:
         self.conn.commit()
         cur.close()
 
-    # --- Deverrouillage ---
     def get_communes_verrouilees(self):
         cur = self.get_cursor()
         cur.execute("""
@@ -178,7 +163,6 @@ class Modele:
         cur.close()
         return nb
 
-    # --- Export ---
     def get_donnees_export(self):
         cur = self.get_cursor()
         cur.execute("""
@@ -221,10 +205,6 @@ class Modele:
         cur.close()
         return rows
 
-
-# =============================================================
-# VUE (Interface graphique)
-# =============================================================
 class Vue(ctk.CTk):
     """Interface CustomTkinter du Client Lourd Manager."""
 
@@ -243,7 +223,6 @@ class Vue(ctk.CTk):
         self._creer_onglets()
         self._creer_statusbar()
 
-    # --- Styles Treeview ---
     def _creer_styles_treeview(self):
         style = ttk.Style()
         style.theme_use('clam')
@@ -258,7 +237,6 @@ class Vue(ctk.CTk):
                   background=[('selected', '#bbdefb')],
                   foreground=[('selected', COULEURS['primaire'])])
 
-    # --- Header + Navigation ---
     def _creer_header(self):
         header = ctk.CTkFrame(self, fg_color=COULEURS['primaire'],
                               height=55, corner_radius=0)
@@ -277,7 +255,6 @@ class Vue(ctk.CTk):
             text_color=COULEURS['jaune']
         ).pack(side='right', padx=20)
 
-        # Barre de navigation (sous le header)
         self.nav_bar = ctk.CTkFrame(self, fg_color=COULEURS['secondaire'],
                                     height=50, corner_radius=0)
         self.nav_bar.pack(fill='x')
@@ -308,7 +285,7 @@ class Vue(ctk.CTk):
             'export': "\U0001F4E5  Export Commercial",
         }
         self.tabview.set(mapping[key])
-        # Style actif / inactif
+
         for k, btn in self.nav_buttons.items():
             if k == key:
                 btn.configure(fg_color=COULEURS['jaune'],
@@ -318,13 +295,11 @@ class Vue(ctk.CTk):
                               text_color='white')
         self.controleur_ref.rafraichir_tout()
 
-    # --- Onglets ---
     def _creer_onglets(self):
         self.tabview = ctk.CTkTabview(self, corner_radius=8,
                                       fg_color=COULEURS['fond'])
         self.tabview.pack(fill='both', expand=True, padx=12, pady=(6, 4))
 
-        # Cacher le segmented button natif (on utilise notre nav_bar)
         self.tabview._segmented_button.pack_forget()
 
         self.tab_dashboard = self.tabview.add("\U0001F4CA  Tableau de Bord")
@@ -335,7 +310,6 @@ class Vue(ctk.CTk):
         self._creer_tab_validation()
         self._creer_tab_export()
 
-    # --- Statusbar ---
     def _creer_statusbar(self):
         self.statusbar = ctk.CTkLabel(
             self, text="Connecte a lacarel_prospection",
@@ -346,9 +320,6 @@ class Vue(ctk.CTk):
         )
         self.statusbar.pack(fill='x', side='bottom')
 
-    # ========================================================
-    # ONGLET 1 : DASHBOARD
-    # ========================================================
     def _creer_tab_dashboard(self):
         tab = self.tab_dashboard
 
@@ -356,7 +327,6 @@ class Vue(ctk.CTk):
                      font=ctk.CTkFont(size=16, weight='bold'),
                      text_color=COULEURS['primaire']).pack(anchor='w', padx=16, pady=(12, 8))
 
-        # KPI cards
         kpi_frame = ctk.CTkFrame(tab, fg_color='transparent')
         kpi_frame.pack(fill='x', padx=16, pady=(0, 12))
 
@@ -384,7 +354,6 @@ class Vue(ctk.CTk):
                          text_color=COULEURS['texte_clair']).pack(pady=(0, 12))
             self.kpi_widgets[key] = val_lbl
 
-        # Progression
         prog_frame = ctk.CTkFrame(tab, fg_color=COULEURS['carte'],
                                   corner_radius=10, border_width=1,
                                   border_color='#e0e0e0')
@@ -406,7 +375,6 @@ class Vue(ctk.CTk):
             text_color=COULEURS['succes'])
         self.progress_label.pack(pady=(0, 10))
 
-        # Classement
         team_frame = ctk.CTkFrame(tab, fg_color=COULEURS['carte'],
                                   corner_radius=10, border_width=1,
                                   border_color='#e0e0e0')
@@ -427,19 +395,14 @@ class Vue(ctk.CTk):
             self.tree_team.column(col, width=w, anchor='center' if col != 'poste' else 'w')
         self.tree_team.pack(fill='both', expand=True, padx=12, pady=(0, 10))
 
-        # Bouton rafraichir
         self.btn_refresh_dash = ctk.CTkButton(
             tab, text="\u21bb  Rafraichir", width=140,
             fg_color=COULEURS['accent'])
         self.btn_refresh_dash.pack(anchor='e', padx=16, pady=(0, 8))
 
-    # ========================================================
-    # ONGLET 2 : VALIDATION
-    # ========================================================
     def _creer_tab_validation(self):
         tab = self.tab_validation
 
-        # Titre + recherche
         top = ctk.CTkFrame(tab, fg_color='transparent')
         top.pack(fill='x', padx=16, pady=(12, 8))
 
@@ -454,7 +417,6 @@ class Vue(ctk.CTk):
         )
         self.search_entry.pack(side='right')
 
-        # Tableau communes
         tree_container = ctk.CTkFrame(tab, fg_color=COULEURS['carte'],
                                       corner_radius=10, border_width=1,
                                       border_color='#e0e0e0')
@@ -466,7 +428,7 @@ class Vue(ctk.CTk):
         cols_val = ('id', 'commune', 'cp', 'dept', 'pop', 'nb_elus', 'saisi_par', 'date')
         self.tree_validation = ttk.Treeview(
             inner, columns=cols_val, show='headings', height=8,
-            style='Custom.Treeview', selectmode='extended'  # multi-selection
+            style='Custom.Treeview', selectmode='extended'
         )
         for col, txt, w in [
             ('id', 'ID', 50), ('commune', 'Commune', 200), ('cp', 'CP', 70),
@@ -483,7 +445,6 @@ class Vue(ctk.CTk):
         self.tree_validation.pack(side='left', fill='both', expand=True)
         scrollbar.pack(side='right', fill='y')
 
-        # Detail elus
         detail_frame = ctk.CTkFrame(tab, fg_color=COULEURS['carte'],
                                     corner_radius=10, border_width=1,
                                     border_color='#e0e0e0')
@@ -507,7 +468,6 @@ class Vue(ctk.CTk):
                                   anchor='center' if col in ('civilite', 'fonction') else 'w')
         self.tree_elus.pack(fill='x', padx=12, pady=(0, 8))
 
-        # Boutons d'action
         btn_frame = ctk.CTkFrame(tab, fg_color='transparent')
         btn_frame.pack(fill='x', padx=16, pady=(0, 10))
 
@@ -539,9 +499,6 @@ class Vue(ctk.CTk):
             fg_color=COULEURS['accent'], height=38)
         self.btn_refresh_val.pack(side='right')
 
-    # ========================================================
-    # ONGLET 3 : EXPORT
-    # ========================================================
     def _creer_tab_export(self):
         tab = self.tab_export
 
@@ -553,7 +510,6 @@ class Vue(ctk.CTk):
                      font=ctk.CTkFont(size=12),
                      text_color=COULEURS['texte_clair']).pack(anchor='w', padx=16, pady=(0, 10))
 
-        # Apercu
         apercu_frame = ctk.CTkFrame(tab, fg_color=COULEURS['carte'],
                                     corner_radius=10, border_width=1,
                                     border_color='#e0e0e0')
@@ -585,7 +541,6 @@ class Vue(ctk.CTk):
         self.tree_export.pack(side='left', fill='both', expand=True)
         scroll_exp.pack(side='right', fill='y')
 
-        # Barre du bas
         bottom = ctk.CTkFrame(tab, fg_color='transparent')
         bottom.pack(fill='x', padx=16, pady=(0, 10))
 
@@ -598,7 +553,7 @@ class Vue(ctk.CTk):
                                                   progress_color=COULEURS['succes'])
         self.export_progress.pack(side='left', padx=20)
         self.export_progress.set(0)
-        self.export_progress.pack_forget()  # cache par defaut
+        self.export_progress.pack_forget()
 
         self.btn_export = ctk.CTkButton(
             bottom, text="\U0001F4E5  Exporter en CSV",
@@ -607,10 +562,6 @@ class Vue(ctk.CTk):
             font=ctk.CTkFont(size=14, weight='bold'))
         self.btn_export.pack(side='right')
 
-
-# =============================================================
-# CONTROLEUR (Orchestration)
-# =============================================================
 class Controleur:
     """Fait le lien entre le Modele et la Vue."""
 
@@ -618,7 +569,6 @@ class Controleur:
         self.modele = Modele()
         self.vue = None
 
-        # Donnees en cache pour la recherche
         self._communes_cache = []
 
     def demarrer(self):
@@ -635,7 +585,7 @@ class Controleur:
         self.vue = Vue()
         self.vue.controleur_ref = self
         self._connecter_evenements()
-        # Mettre le premier onglet en surbrillance
+
         self.vue._changer_onglet('dashboard')
         self.rafraichir_tout()
         self.vue.mainloop()
@@ -644,10 +594,8 @@ class Controleur:
         """Connecte les boutons et widgets aux actions."""
         v = self.vue
 
-        # Dashboard
         v.btn_refresh_dash.configure(command=self.rafraichir_tout)
 
-        # Validation
         v.btn_valider.configure(command=self.action_valider)
         v.btn_rejeter.configure(command=self.action_rejeter)
         v.btn_unlock.configure(command=self.action_deverrouiller)
@@ -655,13 +603,8 @@ class Controleur:
         v.tree_validation.bind('<<TreeviewSelect>>', self._on_select_commune)
         v.search_var.trace_add('write', self._on_recherche)
 
-        # Export
         v.btn_export.configure(command=self.action_exporter)
 
-        # Changement d'onglet
-        # Navigation geree par nav_bar (voir Vue._changer_onglet)
-
-    # --- Rafraichir ---
     def rafraichir_tout(self):
         self._charger_kpi()
         self._charger_classement()
@@ -734,7 +677,7 @@ class Controleur:
         sel = self.vue.tree_validation.selection()
         if not sel:
             return
-        # Afficher les elus de la premiere selection
+
         id_commune = self.vue.tree_validation.item(sel[0])['values'][0]
         elus = self.modele.get_elus(id_commune)
         tree = self.vue.tree_elus
@@ -745,7 +688,6 @@ class Controleur:
                 e['fonction'], e['email'] or '-', e['telephone'] or '-'
             ))
 
-    # --- Actions ---
     def _get_selection_ids(self):
         """Retourne les IDs et noms des communes selectionnees."""
         sel = self.vue.tree_validation.selection()
@@ -786,7 +728,6 @@ class Controleur:
         if not items:
             return
 
-        # Fenetre de dialogue pour le motif
         dialog = ctk.CTkToplevel(self.vue)
         dialog.title("Motif du rejet")
         dialog.geometry("480x300")
@@ -794,7 +735,6 @@ class Controleur:
         dialog.transient(self.vue)
         dialog.grab_set()
 
-        # Centrer
         dialog.update_idletasks()
         x = self.vue.winfo_x() + (self.vue.winfo_width() - 480) // 2
         y = self.vue.winfo_y() + (self.vue.winfo_height() - 300) // 2
@@ -814,7 +754,6 @@ class Controleur:
 
         motif_var = ctk.StringVar(value="Erreur de saisie")
 
-        # Motifs predefinis
         for motif in ["Erreur de saisie", "Donnees 2020 detectees",
                       "Informations incompletes", "Doublon detecte"]:
             ctk.CTkRadioButton(dialog, text=motif, variable=motif_var,
@@ -899,7 +838,6 @@ class Controleur:
         if not chemin:
             return
 
-        # Afficher la progression
         v = self.vue
         v.export_progress.pack(side='left', padx=20)
         v.export_progress.set(0)
@@ -958,10 +896,6 @@ class Controleur:
             text=f"{len(rows)} commune(s) validee(s) prete(s) a l'export."
         )
 
-
-# =============================================================
-# POINT D'ENTREE
-# =============================================================
 if __name__ == '__main__':
     ctrl = Controleur()
     ctrl.demarrer()

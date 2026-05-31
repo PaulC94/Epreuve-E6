@@ -1,8 +1,4 @@
 <?php
-/**
- * Import des communes de France via l'API geo.api.gouv.fr
- * Insere ~35 000 communes dans la base lacarel_prospection
- */
 
 set_time_limit(0);
 ini_set('memory_limit', '512M');
@@ -15,7 +11,6 @@ $pass = 'root';
 
 echo "=== Import des communes de France ===\n\n";
 
-// 1. Connexion BDD
 echo "[1/4] Connexion a MySQL...\n";
 try {
     $pdo = new PDO("mysql:host=$host;port=$port;dbname=$dbname;charset=utf8mb4", $user, $pass, [
@@ -27,7 +22,6 @@ try {
     die("  ERREUR : " . $e->getMessage() . "\n");
 }
 
-// 2. Appel API
 echo "[2/4] Telechargement depuis geo.api.gouv.fr...\n";
 $url = 'https://geo.api.gouv.fr/communes?fields=nom,code,codesPostaux,codeDepartement,population&format=json&geometry=centre';
 
@@ -44,14 +38,12 @@ if (!is_array($communes)) {
 $total = count($communes);
 echo "  $total communes recuperees\n";
 
-// 3. Vider la table (desactiver FK temporairement)
 echo "[3/4] Vidage de la table communes...\n";
 $pdo->exec("SET FOREIGN_KEY_CHECKS = 0");
 $pdo->exec("TRUNCATE TABLE communes");
 $pdo->exec("SET FOREIGN_KEY_CHECKS = 1");
 echo "  OK\n";
 
-// 4. Insertion par lots
 echo "[4/4] Insertion en cours...\n";
 $sql = "INSERT INTO communes (code_insee, nom_commune, code_postal, departement, population)
         VALUES (:code, :nom, :cp, :dept, :pop)";

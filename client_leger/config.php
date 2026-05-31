@@ -1,15 +1,11 @@
 <?php
-/**
- * Configuration - Muni-Prospection LAcarel
- * Connexion PDO + session + fonctions utilitaires
- */
 
 define('DB_HOST', '127.0.0.1');
 define('DB_PORT', '3307');
 define('DB_NAME', 'lacarel_prospection');
 define('DB_USER', 'root');
 define('DB_PASS', 'root');
-define('LOCK_TIMEOUT', 30); // minutes
+define('LOCK_TIMEOUT', 30); 
 
 function getConnexion(): PDO
 {
@@ -27,9 +23,6 @@ function getConnexion(): PDO
 
 session_start();
 
-/**
- * Verifie que l'utilisateur est connecte, sinon redirige vers login.php
- */
 function exigerConnexion(): void
 {
     if (!isset($_SESSION['id_utilisateur'])) {
@@ -38,9 +31,6 @@ function exigerConnexion(): void
     }
 }
 
-/**
- * Libere les verrous expires sur les communes
- */
 function libererVerrousExpires(PDO $pdo): void
 {
     $pdo->exec("UPDATE communes SET statut_traitement = 'a_faire', id_utilisateur_lock = NULL, date_lock = NULL
