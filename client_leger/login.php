@@ -3,7 +3,7 @@ require_once 'config.php';
 
 $erreur = '';
 
-if (isset($_SESSION['id_utilisateur'])) {
+if (isset($_SESSION['id_utilisateur']) && $_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: index.php');
     exit;
 }
